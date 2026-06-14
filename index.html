@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de enfrentamientos - Patchwork</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Bree+Serif&family=Nunito:wght@500;700;800&display=swap");
+
+    :root {
+      --bg: #f4efe6;
+      --card: #fff9ef;
+      --ink: #2b2218;
+      --accent: #9a5f2f;
+      --accent-2: #2b7a69;
+      --line: #d9c5a7;
+      --gold: #e3b85b;
+      --fabric-a: #e8d4b0;
+      --fabric-b: #c8dfc2;
+      --fabric-c: #d6c8e8;
+      --fabric-d: #f3c9b8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Nunito", "Trebuchet MS", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.65) 0 5%, transparent 5% 100%),
+        radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.45) 0 4%, transparent 4% 100%),
+        linear-gradient(125deg, transparent 0 85%, rgba(255, 255, 255, 0.6) 85% 100%),
+        linear-gradient(35deg, var(--fabric-a) 0 25%, var(--fabric-b) 25% 50%, var(--fabric-c) 50% 75%, var(--fabric-d) 75% 100%),
+        var(--bg);
+      background-size: 220px 220px, 260px 260px, 260px 260px, 320px 320px, auto;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    .card {
+      position: relative;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.5),
+          rgba(255, 255, 255, 0.5) 10px,
+          rgba(255, 249, 239, 0.95) 10px,
+          rgba(255, 249, 239, 0.95) 20px
+        ),
+        var(--card);
+      border: 2px dashed var(--line);
+      border-radius: 18px;
+      box-shadow: 0 12px 28px rgba(71, 46, 26, 0.12);
+      padding: 18px;
+      animation: pop-in 0.45s ease both;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px dotted rgba(145, 102, 56, 0.45);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    h1, h2 {
+      margin: 0 0 12px;
+    }
+
+    h1 {
+      font-family: "Bree Serif", serif;
+      font-size: clamp(1.45rem, 4vw, 2.35rem);
+      color: var(--accent);
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .subtitle {
+      margin: 0;
+      opacity: 0.85;
+      font-size: 1.02rem;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid #d9b783;
+      background: linear-gradient(180deg, #fff6e8, #f5dfb9);
+      color: #70431f;
+      font-weight: 800;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 2px solid var(--line);
+      background: #fffdf8;
+    }
+
+    thead th {
+      background: linear-gradient(90deg, #f0dfc4, #e7d7be);
+      text-align: left;
+      font-size: 0.98rem;
+      padding: 12px;
+      border-bottom: 1px solid #d5bd99;
+    }
+
+    thead tr:first-child th {
+      text-align: center;
+      font-size: 1.03rem;
+      color: #6f4423;
+      font-family: "Bree Serif", serif;
+      background: linear-gradient(90deg, #ead3ad, #f1dfc4, #ead3ad);
+    }
+
+    thead tr:last-child th {
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: linear-gradient(90deg, #f8ecd8, #f4e6cf);
+    }
+
+    tbody td {
+      padding: 12px;
+      border-top: 1px solid var(--line);
+      vertical-align: top;
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    tbody tr:hover {
+      background: #fff7ea;
+    }
+
+    tbody td:nth-child(2),
+    tbody td:nth-child(3),
+    tbody td:nth-child(4),
+    tbody td:nth-child(5) {
+      background: rgba(238, 250, 242, 0.75);
+    }
+
+    tbody td:nth-child(6),
+    tbody td:nth-child(7),
+    tbody td:nth-child(8),
+    tbody td:nth-child(9) {
+      background: rgba(255, 242, 236, 0.78);
+    }
+
+    tbody td:nth-child(10) {
+      background: linear-gradient(180deg, #fff2d4, #ffe4b5);
+    }
+
+    .winner {
+      font-weight: 700;
+      color: var(--accent-2);
+    }
+
+    .thumbs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(90px, 1fr));
+      gap: 8px;
+    }
+
+    .table-photo {
+      width: 72px;
+      height: 72px;
+      border-radius: 8px;
+      border: 2px solid #f6eddc;
+      object-fit: cover;
+      display: block;
+      margin: 0 auto;
+      cursor: zoom-in;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 0 0 1px #d5bf9f, 0 5px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .table-photo:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    figure.thumb {
+      margin: 0;
+      background: #fffdf9;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .thumb img {
+      display: block;
+      width: 100%;
+      height: 88px;
+      object-fit: cover;
+    }
+
+    .thumb figcaption {
+      padding: 6px;
+      font-size: 0.78rem;
+      text-align: center;
+      background: #faf2e4;
+    }
+
+    .note {
+      font-size: 0.9rem;
+      opacity: 0.85;
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #f9efdc, #ebd2a8);
+      border: 1px solid #cda36d;
+      font-size: 0.82rem;
+      margin-left: 6px;
+      font-weight: 700;
+      color: #744113;
+    }
+
+    .center {
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(25, 17, 11, 0.82);
+      padding: 20px;
+      z-index: 999;
+    }
+
+    .lightbox.is-open {
+      display: flex;
+    }
+
+    .lightbox-content {
+      position: relative;
+      max-width: min(92vw, 1100px);
+      width: fit-content;
+      background: #fff9ef;
+      border: 2px solid #d7bd97;
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+    }
+
+    .lightbox-image {
+      display: block;
+      max-width: 100%;
+      max-height: 78vh;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: -12px;
+      right: -12px;
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 999px;
+      background: #7f4520;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .lightbox-caption {
+      text-align: center;
+      font-size: 0.9rem;
+      padding-top: 8px;
+      color: #5e3a1f;
+    }
+
+    @keyframes pop-in {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 14px;
+      }
+
+      .hero {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      thead th,
+      tbody td {
+        padding: 10px;
+        font-size: 0.9rem;
+      }
+
+      table,
+      tbody,
+      tr,
+      td {
+        display: block;
+        width: 100%;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody tr {
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        margin-bottom: 14px;
+        background: #fffdf8;
+      }
+
+      tbody td {
+        display: block;
+        border-top: 1px solid var(--line);
+        text-align: left;
+        min-height: 0;
+      }
+
+      tbody td:first-child {
+        border-top: 0;
+      }
+
+      tbody td::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 800;
+        font-size: 0.78rem;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: #7a4a27;
+      }
+
+      .center {
+        text-align: left;
+      }
+
+      .table-photo {
+        width: 96px;
+        height: 96px;
+        margin: 0;
+      }
+
+      .chip {
+        margin-left: 0;
+      }
+
+      .thumbs {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <div class="hero">
+        <div>
+          <h1>Registro de enfrentamientos - Patchwork</h1>
+        </div>
+        
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Tabla de partidas</h2>
+      <table aria-label="Resultados de enfrentamientos de Patchwork">
+        <thead>
+          <tr>
+            <th rowspan="2">Fecha</th>
+            <th colspan="4">Sebas</th>
+            <th colspan="4">Alicia</th>
+            <th rowspan="2">Ganador</th>
+          </tr>
+          <tr>
+            <th>Monedas</th>
+            <th>7x7</th>
+            <th>Parches</th>
+            <th>Tablero</th>
+            <th>Monedas</th>
+            <th>7x7</th>
+            <th>Parches</th>
+            <th>Tablero</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="center" data-label="Fecha">14/06/2026</td>
+            <td class="center" data-label="Sebas - Monedas"><strong>14</strong></td>
+            <td class="center" data-label="Sebas - 7x7">Sí</td>
+            <td class="center" data-label="Sebas - Parches">4 <span class="chip">Top</span></td>
+            <td class="center" data-label="Sebas - Tablero">
+              <img class="table-photo js-open-lightbox" src="Sebas1.jpeg" alt="Tablero de Sebas en la partida de Patchwork" />
+            </td>
+            <td class="center" data-label="Alicia - Monedas"><strong>2</strong></td>
+            <td class="center" data-label="Alicia - 7x7">No</td>
+            <td class="center" data-label="Alicia - Parches">1</td>
+            <td class="center" data-label="Alicia - Tablero">
+              <img class="table-photo js-open-lightbox" src="Alicia1.jpeg" alt="Tablero de Alicia en la partida de Patchwork" />
+            </td>
+            <td class="winner center" data-label="Ganador">Sebas</td>
+          </tr>
+        </tbody>
+      </table>
+      
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lightbox-content">
+      <button class="lightbox-close" id="lightboxClose" aria-label="Cerrar imagen ampliada">X</button>
+      <img class="lightbox-image" id="lightboxImage" src="" alt="" />
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <script>
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImage = document.getElementById("lightboxImage");
+    const lightboxCaption = document.getElementById("lightboxCaption");
+    const lightboxClose = document.getElementById("lightboxClose");
+    const clickablePhotos = document.querySelectorAll(".js-open-lightbox");
+
+    function openLightbox(photo) {
+      lightboxImage.src = photo.src;
+      lightboxImage.alt = photo.alt;
+      lightboxCaption.textContent = photo.alt;
+      lightbox.classList.add("is-open");
+      lightbox.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove("is-open");
+      lightbox.setAttribute("aria-hidden", "true");
+      lightboxImage.src = "";
+      document.body.style.overflow = "";
+    }
+
+    clickablePhotos.forEach((photo) => {
+      photo.addEventListener("click", () => openLightbox(photo));
+    });
+
+    lightboxClose.addEventListener("click", closeLightbox);
+
+    lightbox.addEventListener("click", (event) => {
+      if (event.target === lightbox) {
+        closeLightbox();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && lightbox.classList.contains("is-open")) {
+        closeLightbox();
+      }
+    });
+  </script>
+</body>
+</html>
